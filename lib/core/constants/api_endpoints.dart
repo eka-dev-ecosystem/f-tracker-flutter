@@ -45,6 +45,7 @@ class ApiEndpoints {
   // Credits & Installments
   static const String credits = '/api/v1/credits';
   static const String creditReminders = '/api/v1/credits/reminders';
+  static const String creditReminderTest = '/api/v1/credits/reminders/test';
   static String creditDetail(String id) => '/api/v1/credits/$id';
   static String creditPay(String id) => '/api/v1/credits/$id/pay';
   static String creditUndoPayment(String id) => '/api/v1/credits/$id/undo-payment';
@@ -55,6 +56,7 @@ class ApiEndpoints {
   static const String userTimezone = '/api/v1/user/timezone';
   static const String userPhone = '/api/v1/user/phone';
   static const String userChatbot = '/api/v1/user/chatbot';
+  static const String userDeviceTokens = '/api/v1/user/device-tokens';
   static const String bindGoogle = '/api/v1/user/bind-google';
   static const String bindApple = '/api/v1/user/bind-apple';
   static const String unbindApple = '/api/v1/user/unbind-apple';

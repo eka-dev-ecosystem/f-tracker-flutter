@@ -1,5 +1,8 @@
+import 'package:f_tracker_mobile/core/services/push_notification_service.dart';
+import 'package:f_tracker_mobile/core/utils/currency_formatter.dart';
 import 'package:f_tracker_mobile/modules/credits/models/credit_model.dart';
 import 'package:f_tracker_mobile/modules/dashboard/models/dashboard_model.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -142,6 +145,64 @@ void main() {
       expect(dashboard.creditSummary!.urgentCount, 2);
       expect(dashboard.creditSummary!.totalOutstanding, 4500000);
       expect(dashboard.creditSummary!.urgentCredits.length, 1);
+    });
+  });
+
+  group('CurrencyFormatter & ThousandsSeparatorInputFormatter', () {
+    const formatter = ThousandsSeparatorInputFormatter();
+
+    TextEditingValue apply(String text, {int? cursor}) {
+      return formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: cursor ?? text.length),
+        ),
+      );
+    }
+
+    test('formats currency inputs with dot thousand separators', () {
+      expect(CurrencyFormatter.formatNumber(1500000), '1.500.000');
+
+      expect(apply('500000').text, '500.000');
+      expect(apply('500000').selection.baseOffset, 7);
+
+      expect(apply('1500000').text, '1.500.000');
+      expect(apply('1500000').selection.baseOffset, 9);
+
+      expect(apply('005000').text, '5.000');
+      expect(apply('').text, '');
+      expect(apply('').selection.baseOffset, 0);
+    });
+
+    test('preserves cursor position when editing in the middle', () {
+      // Typing '2' after '1' in '1.500.000' -> raw '12.500.000' with cursor at 2
+      final result = apply('12.500.000', cursor: 2);
+      expect(result.text, '12.500.000');
+      expect(result.selection.baseOffset, 2);
+
+      // Cursor after '125' in '1250000' -> formatted '1.250.000', cursor right after '5' (index 4)
+      final mid = apply('1250000', cursor: 3);
+      expect(mid.text, '1.250.000');
+      expect(mid.selection.baseOffset, 4);
+    });
+  });
+
+  group('PushNotificationService routing', () {
+    test('identifies credit reminder notification payloads for deep navigation', () {
+      expect(
+        PushNotificationService.shouldOpenCreditsRoute({'route': '/credits'}),
+        isTrue,
+      );
+      expect(
+        PushNotificationService.shouldOpenCreditsRoute({'type': 'credit_reminder'}),
+        isTrue,
+      );
+      expect(
+        PushNotificationService.shouldOpenCreditsRoute({'route': '/settings'}),
+        isFalse,
+      );
+      expect(PushNotificationService.shouldOpenCreditsRoute({}), isFalse);
     });
   });
 }

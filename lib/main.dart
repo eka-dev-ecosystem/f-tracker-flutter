@@ -7,6 +7,7 @@ import 'core/network/api_client.dart';
 import 'core/services/crash_reporter_service.dart';
 import 'core/services/hub_deep_link_service.dart';
 import 'core/services/logger_service.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/services/storage_service.dart';
 import 'core/services/sync_service.dart';
 import 'core/theme/app_theme.dart';
@@ -68,6 +69,15 @@ Future<void> main() async {
 
   final hubDeepLinkService = await HubDeepLinkService().init();
   Get.put<HubDeepLinkService>(hubDeepLinkService, permanent: true);
+
+  final pushNotificationService = await PushNotificationService(
+    storageService: storageService,
+    apiClient: apiClient,
+  ).init();
+  Get.put<PushNotificationService>(pushNotificationService, permanent: true);
+  if (storageService.isLoggedIn) {
+    pushNotificationService.syncDeviceToken();
+  }
 
   LoggerService.i('F-Tracker Core & Sync Services initialized', tag: 'Bootstrap');
 

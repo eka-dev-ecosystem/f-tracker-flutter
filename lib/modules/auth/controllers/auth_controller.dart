@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/services/push_notification_service.dart';
 import '../../../core/services/snackbar_service.dart';
 import '../../../core/services/social_auth_service.dart';
 import '../../../core/services/storage_service.dart';
@@ -154,6 +155,9 @@ class AuthController extends GetxController {
       }
 
       AppHaptics.success();
+      if (Get.isRegistered<PushNotificationService>()) {
+        Get.find<PushNotificationService>().syncDeviceToken();
+      }
       SnackbarService.success('Welcome back!');
       Get.offAllNamed(Routes.dashboard);
     } catch (e) {
@@ -187,6 +191,9 @@ class AuthController extends GetxController {
       await storageService.saveUser(user.toJson());
 
       AppHaptics.success();
+      if (Get.isRegistered<PushNotificationService>()) {
+        Get.find<PushNotificationService>().syncDeviceToken();
+      }
       SnackbarService.success('Registration successful!');
       Get.offAllNamed(Routes.dashboard);
     } catch (e) {
@@ -235,6 +242,9 @@ class AuthController extends GetxController {
       }
 
       AppHaptics.success();
+      if (Get.isRegistered<PushNotificationService>()) {
+        Get.find<PushNotificationService>().syncDeviceToken();
+      }
       SnackbarService.success('Logged in with Google successfully!');
       Get.offAllNamed(Routes.dashboard);
     } catch (e) {
@@ -292,6 +302,9 @@ class AuthController extends GetxController {
       }
 
       AppHaptics.success();
+      if (Get.isRegistered<PushNotificationService>()) {
+        Get.find<PushNotificationService>().syncDeviceToken();
+      }
       SnackbarService.success('Logged in with Apple successfully!');
       Get.offAllNamed(Routes.dashboard);
     } catch (e) {

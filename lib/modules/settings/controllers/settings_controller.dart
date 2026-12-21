@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/logger_service.dart';
+import '../../../core/services/push_notification_service.dart';
 import '../../../core/services/snackbar_service.dart';
 import '../../../core/services/social_auth_service.dart';
 import '../../../core/services/storage_service.dart';
@@ -305,6 +306,9 @@ class SettingsController extends GetxController {
     try {
       AppHaptics.heavy();
       if (syncService.isOnline.value) {
+        if (Get.isRegistered<PushNotificationService>()) {
+          await Get.find<PushNotificationService>().unregisterDeviceToken();
+        }
         await apiClient.post(ApiEndpoints.logout);
       }
     } catch (e) {
