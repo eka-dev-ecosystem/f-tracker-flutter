@@ -42,9 +42,14 @@ class PushNotificationService extends GetxService {
 
   bool _isInitialized = false;
   String? _currentToken;
+  Map<String, dynamic>? _pendingNotificationData;
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundMsgSub;
   StreamSubscription<RemoteMessage>? _openedAppSub;
+
+  static bool get hasPendingNotification =>
+      Get.isRegistered<PushNotificationService>() &&
+      Get.find<PushNotificationService>()._pendingNotificationData != null;
 
   static bool shouldOpenCreditsRoute(Map<String, dynamic> data) {
     final route = data['route']?.toString().trim();
@@ -80,9 +85,7 @@ class PushNotificationService extends GetxService {
 
       final initialMsg = await FirebaseMessaging.instance.getInitialMessage();
       if (initialMsg != null) {
-        Future.delayed(const Duration(milliseconds: 800), () {
-          _handleNotificationData(initialMsg.data);
-        });
+        _pendingNotificationData = Map<String, dynamic>.from(initialMsg.data);
       }
 
       _isInitialized = true;
@@ -154,6 +157,13 @@ class PushNotificationService extends GetxService {
       ),
       payload: jsonEncode(message.data),
     );
+  }
+
+  void onNavigationReady() {
+    final pending = _pendingNotificationData;
+    if (pending == null) return;
+    _pendingNotificationData = null;
+    _handleNotificationData(pending);
   }
 
   void _handleNotificationData(Map<String, dynamic> data) {
