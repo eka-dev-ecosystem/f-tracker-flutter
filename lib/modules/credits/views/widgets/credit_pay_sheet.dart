@@ -47,7 +47,7 @@ class _CreditPaySheetState extends State<CreditPaySheet> {
   void initState() {
     super.initState();
     _amountController = TextEditingController(
-      text: widget.credit.installmentAmount.toInt().toString(),
+      text: CurrencyFormatter.formatNumber(widget.credit.installmentAmount.toInt()),
     );
     _paidAt = DateTime(_paidAt.year, _paidAt.month, _paidAt.day);
     _loadAvailableIncomes();
@@ -215,7 +215,10 @@ class _CreditPaySheetState extends State<CreditPaySheet> {
               TextField(
                 controller: _amountController,
                 keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  const ThousandsSeparatorInputFormatter(),
+                ],
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 18,
@@ -224,6 +227,7 @@ class _CreditPaySheetState extends State<CreditPaySheet> {
                 decoration: const InputDecoration(
                   labelText: 'Payment Amount',
                   prefixText: 'Rp ',
+                  hintText: '500.000',
                   helperText: 'Creates an Expense transaction and deducts your balance.',
                 ),
               ),

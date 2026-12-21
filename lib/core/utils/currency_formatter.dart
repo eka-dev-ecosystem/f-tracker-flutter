@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../services/storage_service.dart';
@@ -10,6 +11,10 @@ class CurrencyFormatter {
     symbol: 'Rp ',
     decimalDigits: 0,
   );
+
+  static final NumberFormat _numberFormat = NumberFormat('#,###', 'id_ID');
+
+  static String formatNumber(num amount) => _numberFormat.format(amount.abs());
 
   static String format(num amount, {String? prefix}) {
     final formatted = _idrFormat.format(amount.abs());
@@ -222,5 +227,70 @@ class CurrencyFormatter {
       default:
         return DateTime.now().timeZoneOffset.inMinutes / 60.0;
     }
+  }
+}
+
+/// Formats numeric text input with dot thousand separators (e.g. `500000` -> `500.000`)
+/// while preserving cursor position accurately during edits.
+class ThousandsSeparatorInputFormatter extends TextInputFormatter {
+  const ThousandsSeparatorInputFormatter();
+
+  static String _formatDigitsWithDots(String digits) {
+    final buffer = StringBuffer();
+    final len = digits.length;
+    for (int i = 0; i < len; i++) {
+      buffer.write(digits[i]);
+      final remaining = len - i - 1;
+      if (remaining > 0 && remaining % 3 == 0) {
+        buffer.write('.');
+      }
+    }
+    return buffer.toString();
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final rawText = newValue.text;
+    final allDigits = rawText.replaceAll(RegExp(r'\D'), '');
+    final strippedDigits = allDigits.replaceFirst(RegExp(r'^0+'), '');
+
+    if (strippedDigits.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+
+    final formatted = _formatDigitsWithDots(strippedDigits);
+
+    // Count non-leading-zero digits before the cursor in the new raw text
+    final selectionEnd = newValue.selection.end.clamp(0, rawText.length);
+    final leadingZerosStripped = allDigits.length - strippedDigits.length;
+    final digitsBeforeCursor =
+        rawText.substring(0, selectionEnd).replaceAll(RegExp(r'\D'), '').length;
+    final targetDigitIndex = (digitsBeforeCursor - leadingZerosStripped)
+        .clamp(0, strippedDigits.length);
+
+    int cursorOffset = 0;
+    if (targetDigitIndex > 0) {
+      int seenDigits = 0;
+      for (int i = 0; i < formatted.length; i++) {
+        if (formatted[i] != '.') {
+          seenDigits++;
+          if (seenDigits == targetDigitIndex) {
+            cursorOffset = i + 1;
+            break;
+          }
+        }
+      }
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: cursorOffset),
+    );
   }
 }

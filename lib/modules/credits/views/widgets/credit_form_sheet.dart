@@ -60,7 +60,7 @@ class _CreditFormSheetState extends State<CreditFormSheet> {
     _titleController = TextEditingController(text: c?.title ?? '');
     _providerController = TextEditingController(text: c?.provider ?? '');
     _monthlyAmountController = TextEditingController(
-      text: c != null ? c.installmentAmount.toInt().toString() : '',
+      text: c != null ? CurrencyFormatter.formatNumber(c.installmentAmount.toInt()) : '',
     );
     _monthsController = TextEditingController(
       text: c != null ? c.totalInstallments.toString() : '1',
@@ -312,7 +312,10 @@ class _CreditFormSheetState extends State<CreditFormSheet> {
                         child: TextFormField(
                           controller: _monthlyAmountController,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            const ThousandsSeparatorInputFormatter(),
+                          ],
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
@@ -320,10 +323,10 @@ class _CreditFormSheetState extends State<CreditFormSheet> {
                           decoration: const InputDecoration(
                             labelText: 'Monthly Payment',
                             prefixText: 'Rp ',
-                            hintText: '500000',
+                            hintText: '500.000',
                           ),
                           validator: (v) {
-                            final val = double.tryParse(v ?? '') ?? 0;
+                            final val = double.tryParse((v ?? '').replaceAll(RegExp(r'\D'), '')) ?? 0;
                             if (val < 1) return 'Required';
                             return null;
                           },
