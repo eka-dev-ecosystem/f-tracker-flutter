@@ -99,6 +99,7 @@ class DashboardController extends GetxController {
         final recent = List<TransactionModel>.from(allTxs)
           ..sort((a, b) => b.date.compareTo(a.date));
 
+        final previousCreditSummary = dashboardData.value?.creditSummary;
         dashboardData.value = DashboardData(
           metrics: DashboardMetrics(
             balance: income - expense,
@@ -108,6 +109,7 @@ class DashboardController extends GetxController {
           ),
           recentTransactions: recent.take(5).toList(),
           topExpenses: topExpenses.take(5).toList(),
+          creditSummary: previousCreditSummary,
         );
         return;
       } catch (_) {}
@@ -174,6 +176,7 @@ class DashboardController extends GetxController {
         ),
         recentTransactions: updatedRecent,
         topExpenses: currentData.topExpenses,
+        creditSummary: currentData.creditSummary,
       );
     }
 

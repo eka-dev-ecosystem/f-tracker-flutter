@@ -8,6 +8,8 @@ import '../modules/auth/views/login_view.dart';
 import '../modules/auth/views/register_view.dart';
 import '../modules/categories/bindings/category_binding.dart';
 import '../modules/categories/views/categories_view.dart';
+import '../modules/credits/bindings/credit_binding.dart';
+import '../modules/credits/views/credits_view.dart';
 import '../modules/navigation/bindings/navigation_binding.dart';
 import '../modules/navigation/views/main_navigation_view.dart';
 import '../modules/settings/bindings/settings_binding.dart';
@@ -80,6 +82,13 @@ class AppPages {
       name: Routes.categories,
       page: () => const CategoriesView(),
       binding: CategoryBinding(),
+      middlewares: [AuthMiddleware()],
+      transition: Transition.rightToLeftWithFade,
+    ),
+    GetPage(
+      name: Routes.credits,
+      page: () => const CreditsView(),
+      binding: CreditBinding(),
       middlewares: [AuthMiddleware()],
       transition: Transition.rightToLeftWithFade,
     ),

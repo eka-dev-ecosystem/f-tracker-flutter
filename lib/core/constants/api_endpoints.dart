@@ -42,6 +42,13 @@ class ApiEndpoints {
   static const String categories = '/api/v1/categories';
   static String categoryDetail(String id) => '/api/v1/categories/$id';
 
+  // Credits & Installments
+  static const String credits = '/api/v1/credits';
+  static const String creditReminders = '/api/v1/credits/reminders';
+  static String creditDetail(String id) => '/api/v1/credits/$id';
+  static String creditPay(String id) => '/api/v1/credits/$id/pay';
+  static String creditUndoPayment(String id) => '/api/v1/credits/$id/undo-payment';
+
   // User Profile Settings
   static const String userMe = '/api/v1/user/me';
   static const String userSettings = '/api/v1/user/settings';

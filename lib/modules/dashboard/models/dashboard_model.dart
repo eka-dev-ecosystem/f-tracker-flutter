@@ -1,3 +1,4 @@
+import '../../credits/models/credit_model.dart';
 import '../../transactions/models/transaction_model.dart';
 
 class DashboardMetrics {
@@ -68,17 +69,22 @@ class DashboardData {
   final DashboardMetrics metrics;
   final List<TransactionModel> recentTransactions;
   final List<TopExpenseItem> topExpenses;
+  final CreditSummaryModel? creditSummary;
 
   const DashboardData({
     required this.metrics,
     required this.recentTransactions,
     required this.topExpenses,
+    this.creditSummary,
   });
 
   factory DashboardData.fromJson(Map<String, dynamic> json) {
     final metricsJson = json['metrics'] is Map ? json['metrics'] as Map<String, dynamic> : <String, dynamic>{};
     final recentList = json['recentTransactions'] is List ? json['recentTransactions'] as List : [];
     final topList = json['topExpenses'] is List ? json['topExpenses'] as List : [];
+    final creditSummaryJson = json['creditSummary'] is Map
+        ? Map<String, dynamic>.from(json['creditSummary'])
+        : null;
 
     return DashboardData(
       metrics: DashboardMetrics.fromJson(metricsJson),
@@ -88,6 +94,9 @@ class DashboardData {
       topExpenses: topList
           .map((e) => TopExpenseItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      creditSummary: creditSummaryJson != null
+          ? CreditSummaryModel.fromJson(creditSummaryJson)
+          : null,
     );
   }
 
@@ -95,5 +104,6 @@ class DashboardData {
     'metrics': metrics.toJson(),
     'recentTransactions': recentTransactions.map((e) => e.toJson()).toList(),
     'topExpenses': topExpenses.map((e) => e.toJson()).toList(),
+    if (creditSummary != null) 'creditSummary': creditSummary!.toJson(),
   };
 }

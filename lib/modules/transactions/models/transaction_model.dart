@@ -10,6 +10,7 @@ class TransactionModel {
   final DateTime date; // The actual date the transaction occurred
   final DateTime createdAt; // Real system insertion timestamp
   final bool isPendingSync;
+  final String? creditId;
   final String? linkedIncomeId;
   final String? linkedIncomeDescription;
   final DateTime? linkedIncomeDate;
@@ -29,6 +30,7 @@ class TransactionModel {
     DateTime? date,
     required this.createdAt,
     this.isPendingSync = false,
+    this.creditId,
     this.linkedIncomeId,
     this.linkedIncomeDescription,
     this.linkedIncomeDate,
@@ -52,6 +54,7 @@ class TransactionModel {
     DateTime? date,
     DateTime? createdAt,
     bool? isPendingSync,
+    String? creditId,
     String? linkedIncomeId,
     String? linkedIncomeDescription,
     DateTime? linkedIncomeDate,
@@ -71,6 +74,7 @@ class TransactionModel {
       date: date ?? this.date,
       createdAt: createdAt ?? this.createdAt,
       isPendingSync: isPendingSync ?? this.isPendingSync,
+      creditId: creditId ?? this.creditId,
       linkedIncomeId: linkedIncomeId ?? this.linkedIncomeId,
       linkedIncomeDescription: linkedIncomeDescription ?? this.linkedIncomeDescription,
       linkedIncomeDate: linkedIncomeDate ?? this.linkedIncomeDate,
@@ -189,6 +193,7 @@ class TransactionModel {
       date: txDate,
       createdAt: createdDt,
       isPendingSync: isPending,
+      creditId: json['creditId']?.toString(),
       linkedIncomeId: linkedIncId,
       linkedIncomeDescription: linkedIncDesc,
       linkedIncomeDate: linkedIncDate,
@@ -210,6 +215,7 @@ class TransactionModel {
     'date': '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}T00:00:00.000Z',
     'createdAt': createdAt.toIso8601String(),
     'isPendingSync': isPendingSync,
+    if (creditId != null) 'creditId': creditId,
     if (linkedIncomeId != null) 'linkedIncomeId': linkedIncomeId,
     if (linkedIncomeDescription != null) 'linkedIncomeDescription': linkedIncomeDescription,
     if (linkedIncomeDate != null)

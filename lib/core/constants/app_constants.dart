@@ -13,6 +13,7 @@ class AppConstants {
   static const String keyCachedTransactions = 'ftracker_cached_transactions';
   static const String keyCachedCategories = 'ftracker_cached_categories';
   static const String keyCachedDashboard = 'ftracker_cached_dashboard';
+  static const String keyCachedCredits = 'ftracker_cached_credits';
   static const String keySyncQueue = 'ftracker_sync_queue';
   static const String keyLastSyncedAt = 'ftracker_last_synced_at';
 

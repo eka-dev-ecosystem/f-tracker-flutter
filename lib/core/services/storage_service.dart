@@ -51,6 +51,12 @@ class StorageService extends GetxService {
   Future<void> saveCachedDashboard(Map<String, dynamic> data) =>
       _box.write(AppConstants.keyCachedDashboard, data);
 
+  List<dynamic> get cachedCredits =>
+      _box.read<List<dynamic>>(AppConstants.keyCachedCredits) ?? [];
+
+  Future<void> saveCachedCredits(List<dynamic> list) =>
+      _box.write(AppConstants.keyCachedCredits, list);
+
   List<dynamic> get syncQueue =>
       _box.read<List<dynamic>>(AppConstants.keySyncQueue) ?? [];
 
