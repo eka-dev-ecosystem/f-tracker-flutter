@@ -205,4 +205,43 @@ void main() {
       expect(PushNotificationService.shouldOpenCreditsRoute({}), isFalse);
     });
   });
+
+  group('CreditPaymentModel full payoff', () {
+    test('parses installmentsCovered, isFullPayoff, and displayLabel accurately', () {
+      final normal = CreditPaymentModel.fromJson({
+        'installmentNumber': 2,
+        'amount': 500000,
+        'paidAt': '2026-11-19T00:00:00.000Z',
+      });
+      expect(normal.installmentsCovered, 1);
+      expect(normal.isFullPayoff, isFalse);
+      expect(normal.displayLabel, 'Installment #2');
+
+      final payoffSingle = CreditPaymentModel.fromJson({
+        'installmentNumber': 6,
+        'installmentsCovered': 1,
+        'isFullPayoff': true,
+        'amount': 500000,
+        'paidAt': '2026-12-23T00:00:00.000Z',
+      });
+      expect(payoffSingle.isFullPayoff, isTrue);
+      expect(payoffSingle.displayLabel, 'Full Payoff (#6)');
+
+      final payoffRange = CreditPaymentModel.fromJson({
+        'installmentNumber': 3,
+        'installmentsCovered': 4,
+        'isFullPayoff': true,
+        'amount': 2000000,
+        'paidAt': '2026-12-23T00:00:00.000Z',
+      });
+      expect(payoffRange.installmentsCovered, 4);
+      expect(payoffRange.isFullPayoff, isTrue);
+      expect(payoffRange.displayLabel, 'Full Payoff (#3–#6)');
+
+      final roundTrip = CreditPaymentModel.fromJson(payoffRange.toJson());
+      expect(roundTrip.installmentsCovered, 4);
+      expect(roundTrip.isFullPayoff, isTrue);
+      expect(roundTrip.displayLabel, 'Full Payoff (#3–#6)');
+    });
+  });
 }

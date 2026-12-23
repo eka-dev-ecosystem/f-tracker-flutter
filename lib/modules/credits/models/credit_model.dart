@@ -2,6 +2,8 @@ import '../../categories/models/category_model.dart';
 
 class CreditPaymentModel {
   final int installmentNumber;
+  final int installmentsCovered;
+  final bool isFullPayoff;
   final double amount;
   final DateTime paidAt;
   final DateTime? previousDueDate;
@@ -11,6 +13,8 @@ class CreditPaymentModel {
 
   CreditPaymentModel({
     required this.installmentNumber,
+    this.installmentsCovered = 1,
+    this.isFullPayoff = false,
     required this.amount,
     required this.paidAt,
     this.previousDueDate,
@@ -18,6 +22,16 @@ class CreditPaymentModel {
     this.linkedIncomeId,
     this.note = '',
   });
+
+  String get displayLabel {
+    if (isFullPayoff) {
+      if (installmentsCovered > 1) {
+        return 'Full Payoff (#$installmentNumber–#${installmentNumber + installmentsCovered - 1})';
+      }
+      return 'Full Payoff (#$installmentNumber)';
+    }
+    return 'Installment #$installmentNumber';
+  }
 
   factory CreditPaymentModel.fromJson(Map<String, dynamic> json) {
     final txRaw = json['transactionId'];
@@ -32,6 +46,8 @@ class CreditPaymentModel {
 
     return CreditPaymentModel(
       installmentNumber: (json['installmentNumber'] as num?)?.toInt() ?? 1,
+      installmentsCovered: ((json['installmentsCovered'] as num?)?.toInt() ?? 1).clamp(1, 360),
+      isFullPayoff: json['isFullPayoff'] == true,
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
       paidAt: _parseCalendarOrIso(json['paidAt']) ?? DateTime.now(),
       previousDueDate: _parseCalendarOrIso(json['previousDueDate']),
@@ -43,6 +59,8 @@ class CreditPaymentModel {
 
   Map<String, dynamic> toJson() => {
         'installmentNumber': installmentNumber,
+        'installmentsCovered': installmentsCovered,
+        'isFullPayoff': isFullPayoff,
         'amount': amount,
         'paidAt': paidAt.toIso8601String(),
         if (previousDueDate != null)

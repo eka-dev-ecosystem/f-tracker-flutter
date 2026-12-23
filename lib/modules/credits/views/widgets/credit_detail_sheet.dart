@@ -315,13 +315,39 @@ class CreditDetailSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Installment #${p.installmentNumber}',
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      p.displayLabel,
+                                      style: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (p.isFullPayoff)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.income.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: const Text(
+                                          'FULL PAYOFF',
+                                          style: TextStyle(
+                                            color: AppColors.income,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                                 Text(
                                   '${CurrencyFormatter.formatTransactionDate(p.paidAt)}${p.note.isNotEmpty ? ' · ${p.note}' : ''}',
@@ -367,21 +393,60 @@ class CreditDetailSheet extends StatelessWidget {
                     icon: const Icon(Icons.delete_outline_rounded, color: AppColors.expense, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  if (credit.isActive)
+                  if (credit.isActive) ...[
+                    if (credit.remainingInstallments > 1) ...[
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryLight,
+                          side: BorderSide(
+                            color: AppColors.primaryLight.withValues(alpha: 0.6),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 13,
+                          ),
+                          minimumSize: const Size(0, 46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          CreditPaySheet.show(context, credit, payOff: true);
+                        },
+                        icon: const Icon(Icons.done_all_rounded, size: 17),
+                        label: const Text(
+                          'Pay Off',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.income,
                           padding: const EdgeInsets.symmetric(vertical: 13),
+                          minimumSize: const Size(0, 46),
                         ),
                         onPressed: () {
                           Navigator.pop(context);
                           CreditPaySheet.show(context, credit);
                         },
-                        icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-                        label: const Text('Pay Installment'),
+                        icon: const Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        label: Text(
+                          credit.remainingInstallments == 1
+                              ? 'Pay & Complete'
+                              : 'Pay',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
+                  ],
                 ],
               ),
             ],

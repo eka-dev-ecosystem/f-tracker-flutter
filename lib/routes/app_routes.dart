@@ -10,6 +10,8 @@ abstract class Routes {
   static const editTransaction = '/transactions/edit';
   static const categories = '/categories';
   static const credits = '/credits';
+  static const addCredit = '/credits/form';
+  static const payCredit = '/credits/pay';
   static const analytics = '/analytics';
   static const settings = '/settings';
 }

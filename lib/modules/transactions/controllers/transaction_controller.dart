@@ -1144,12 +1144,14 @@ class TransactionController extends GetxController {
     // 4. If online, attempt direct POST
     try {
       AppHaptics.success();
+      final isIncome = type.toLowerCase() == 'income';
       final newTx = await repository.createTransaction({
         'amount': amount,
         'type': type,
         'description': description,
         if (categoryId != null && categoryId.isNotEmpty) 'category': categoryId,
-        if (linkedIncomeId != null && linkedIncomeId.isNotEmpty) 'linkedIncomeId': linkedIncomeId,
+        if (!isIncome && linkedIncomeId != null && linkedIncomeId.trim().isNotEmpty)
+          'linkedIncomeId': linkedIncomeId.trim(),
         'date': dateIso,
       });
 
@@ -1273,13 +1275,18 @@ class TransactionController extends GetxController {
 
     try {
       AppHaptics.success();
+      final isIncome = type.toLowerCase() == 'income';
+      final cleanedLinkedIncomeId =
+          (!isIncome && linkedIncomeId != null && linkedIncomeId.trim().isNotEmpty)
+              ? linkedIncomeId.trim()
+              : null;
       final dateIso = DateTime.utc(calendarDate.year, calendarDate.month, calendarDate.day).toIso8601String();
       final updatedTx = await repository.updateTransaction(id, {
         'amount': amount,
         'type': type,
         'description': description,
         if (categoryId != null && categoryId.isNotEmpty) 'category': categoryId,
-        'linkedIncomeId': linkedIncomeId ?? '',
+        if (!isIncome) 'linkedIncomeId': cleanedLinkedIncomeId,
         'date': dateIso,
       });
 

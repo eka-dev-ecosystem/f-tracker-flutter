@@ -131,7 +131,11 @@ class CreditController extends GetxController {
       AppHaptics.heavy();
       await fetchCredits();
       _refreshRelatedControllers(refreshTransactions: true);
-      SnackbarService.success('Installment paid & expense recorded');
+      SnackbarService.success(
+        body['payOff'] == true
+            ? 'Credit paid off & expense recorded!'
+            : 'Installment paid & expense recorded',
+      );
       return true;
     } catch (e) {
       SnackbarService.error(AppErrorHandler.getMessage(e, fallback: 'Failed to record payment'));
