@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/services/snackbar_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -20,9 +19,11 @@ class PayCreditController extends GetxController {
   });
 
   bool get canFullPayOff => credit.remainingInstallments > 1;
+  bool get isAmountEditable => isPayOff.value;
 
   late final RxBool isPayOff;
   late final RxString rawAmount;
+  final amountError = RxnString();
   final selectedDate = Rx<DateTime>(DateTime.now());
   final isSubmitting = false.obs;
 
@@ -71,12 +72,15 @@ class PayCreditController extends GetxController {
     if (!canFullPayOff) return;
     AppHaptics.selection();
     isPayOff.value = payOff;
+    amountError.value = null;
     final target = payOff ? credit.remainingAmount : credit.installmentAmount;
     rawAmount.value = target.round().toString();
   }
 
   void onNumpadPress(String key) {
+    if (!isAmountEditable) return;
     AppHaptics.light();
+    amountError.value = null;
     if (key == 'back') {
       if (rawAmount.value.length > 1) {
         rawAmount.value = rawAmount.value.substring(0, rawAmount.value.length - 1);
@@ -128,6 +132,10 @@ class PayCreditController extends GetxController {
     }
     if (isLoadingIncomes.value || isLoadingMoreIncomes.value) return;
 
+    if (!Get.isRegistered<ApiClient>()) {
+      return;
+    }
+
     if (incomePage.value == 1) {
       isLoadingIncomes.value = true;
     } else {
@@ -160,7 +168,11 @@ class PayCreditController extends GetxController {
         more = payload['pagination']['hasMore'] == true;
       }
 
-      if (incomePage.value == 1) {
+      if (!Get.isRegistered<ApiClient>()) {
+      return;
+    }
+
+    if (incomePage.value == 1) {
         availableIncomes.assignAll(list);
       } else {
         final existingIds = availableIncomes.map((e) => e.id).toSet();
@@ -209,11 +221,13 @@ class PayCreditController extends GetxController {
   }
 
   Future<void> submit() async {
-    final amount = amountValue;
-    if (amount < 1) {
-      SnackbarService.error('Please enter a valid payment amount');
+    final amount = isPayOff.value ? amountValue : credit.installmentAmount;
+    if (isPayOff.value && amount < 1) {
+      AppHaptics.medium();
+      amountError.value = 'Payoff amount must be greater than 0';
       return;
     }
+    amountError.value = null;
 
     isSubmitting.value = true;
     try {

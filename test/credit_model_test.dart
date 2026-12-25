@@ -1,5 +1,6 @@
 import 'package:f_tracker_mobile/core/services/push_notification_service.dart';
 import 'package:f_tracker_mobile/core/utils/currency_formatter.dart';
+import 'package:f_tracker_mobile/modules/credits/controllers/pay_credit_controller.dart';
 import 'package:f_tracker_mobile/modules/credits/models/credit_model.dart';
 import 'package:f_tracker_mobile/modules/dashboard/models/dashboard_model.dart';
 import 'package:flutter/services.dart';
@@ -242,6 +243,43 @@ void main() {
       expect(roundTrip.installmentsCovered, 4);
       expect(roundTrip.isFullPayoff, isTrue);
       expect(roundTrip.displayLabel, 'Full Payoff (#3–#6)');
+    });
+  });
+
+  group('PayCreditController amount lock & validation', () {
+    test('locks amount in Pay 1 Month mode and allows editing in Pay Off Full mode', () {
+      final credit = CreditModel.fromJson({
+        '_id': 'credit_lock_test',
+        'title': 'Laptop',
+        'installmentAmount': 500000,
+        'totalInstallments': 6,
+        'paidInstallments': 2,
+        'remainingInstallments': 4,
+        'remainingAmount': 2000000,
+        'status': 'active',
+      });
+
+      final controller = PayCreditController(credit: credit, initialPayOff: false);
+      controller.onInit();
+      addTearDown(controller.onClose);
+
+      expect(controller.isPayOff.value, isFalse);
+      expect(controller.isAmountEditable, isFalse);
+      expect(controller.amountValue, 500000);
+
+      // Numpad taps are ignored while locked in Pay 1 Month mode
+      controller.onNumpadPress('9');
+      controller.onNumpadPress('back');
+      expect(controller.amountValue, 500000);
+
+      // Switching to Pay Off Full unlocks editing with remainingAmount
+      controller.setPayOffMode(true);
+      expect(controller.isPayOff.value, isTrue);
+      expect(controller.isAmountEditable, isTrue);
+      expect(controller.amountValue, 2000000);
+
+      controller.onNumpadPress('back');
+      expect(controller.amountValue, 200000);
     });
   });
 }

@@ -96,28 +96,84 @@ class AddTransactionView extends GetView<AddTransactionController> {
 
                         // Large Animated Amount Display
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                           child: Obx(() {
                             final isIncome = controller.isIncome;
+                            final errorText = controller.amountError.value;
+                            final hasError = errorText != null;
+
                             return Column(
                               children: [
-                                Text(
-                                  CurrencyFormatter.format(
-                                    controller.amountValue,
-                                    prefix: isIncome ? '+' : '-',
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
                                   ),
-                                  style: TextStyle(
-                                    color: isIncome ? AppColors.income : AppColors.expense,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.5,
+                                  decoration: BoxDecoration(
+                                    color: hasError
+                                        ? AppColors.error.withValues(alpha: 0.08)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: hasError
+                                          ? AppColors.error
+                                          : Colors.transparent,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        CurrencyFormatter.format(
+                                          controller.amountValue,
+                                          prefix: isIncome ? '+' : '-',
+                                        ),
+                                        style: TextStyle(
+                                          color: hasError
+                                              ? AppColors.error
+                                              : (isIncome
+                                                  ? AppColors.income
+                                                  : AppColors.expense),
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      const Text(
+                                        'Transaction Amount',
+                                        style: TextStyle(
+                                          color: AppColors.textMuted,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Transaction Amount',
-                                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                                ),
+                                if (hasError) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 14,
+                                        color: AppColors.error,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        errorText,
+                                        style: const TextStyle(
+                                          color: AppColors.error,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             );
                           }),

@@ -130,60 +130,151 @@ class PayCreditView extends GetView<PayCreditController> {
 
                         // Large Animated Payment Amount Display
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
                           child: Obx(() {
                             final isPayOff = controller.isPayOff.value;
-                            final accentColor =
-                                isPayOff ? AppColors.primaryLight : AppColors.income;
+                            final isEditable = controller.isAmountEditable;
+                            final errorText = controller.amountError.value;
+                            final hasError = errorText != null;
+                            final accentColor = hasError
+                                ? AppColors.error
+                                : (isPayOff ? AppColors.primaryLight : AppColors.income);
 
                             return Column(
                               children: [
-                                Text(
-                                  CurrencyFormatter.format(
-                                    controller.amountValue,
-                                    prefix: '-',
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
                                   ),
-                                  style: TextStyle(
-                                    color: accentColor,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.5,
+                                  decoration: BoxDecoration(
+                                    color: hasError
+                                        ? AppColors.error.withValues(alpha: 0.08)
+                                        : (!isEditable
+                                            ? AppColors.income.withValues(alpha: 0.06)
+                                            : Colors.transparent),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: hasError
+                                          ? AppColors.error
+                                          : (!isEditable
+                                              ? AppColors.income.withValues(alpha: 0.25)
+                                              : Colors.transparent),
+                                      width: hasError ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        CurrencyFormatter.format(
+                                          isEditable
+                                              ? controller.amountValue
+                                              : credit.installmentAmount,
+                                          prefix: '-',
+                                        ),
+                                        style: TextStyle(
+                                          color: accentColor,
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        isPayOff
+                                            ? '${credit.title} · Full Payoff (${credit.remainingInstallments} months left)'
+                                            : '${credit.title} · ${credit.totalInstallments == 1 ? 'Single Payment' : 'Installment $nextInstallment of ${credit.totalInstallments}'}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: AppColors.textMuted,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      if (!isEditable) ...[
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.income.withValues(alpha: 0.14),
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: AppColors.income.withValues(alpha: 0.35),
+                                            ),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.lock_outline_rounded,
+                                                size: 12,
+                                                color: AppColors.income,
+                                              ),
+                                              SizedBox(width: 4),
+                                              Text(
+                                                'Fixed monthly installment',
+                                                style: TextStyle(
+                                                  color: AppColors.income,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                      if (isPayOff) ...[
+                                        const SizedBox(height: 10),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary.withValues(alpha: 0.12),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: AppColors.primary.withValues(alpha: 0.35),
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'Marks all remaining months Paid Off & stops reminders',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: AppColors.primaryLight,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  isPayOff
-                                      ? '${credit.title} · Full Payoff (${credit.remainingInstallments} months left)'
-                                      : '${credit.title} · ${credit.totalInstallments == 1 ? 'Single Payment' : 'Installment $nextInstallment of ${credit.totalInstallments}'}',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                if (isPayOff) ...[
-                                  const SizedBox(height: 10),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppColors.primary.withValues(alpha: 0.35),
+                                if (hasError) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 14,
+                                        color: AppColors.error,
                                       ),
-                                    ),
-                                    child: const Text(
-                                      'Marks all remaining months Paid Off & stops reminders',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: AppColors.primaryLight,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        errorText,
+                                        style: const TextStyle(
+                                          color: AppColors.error,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                 ],
                               ],
@@ -406,28 +497,29 @@ class PayCreditView extends GetView<PayCreditController> {
                         else
                           const SizedBox(height: 16),
 
-                        // Custom FinTech Tactile Numeric Keypad
+                        // Custom FinTech Tactile Numeric Keypad (only shown when amount is editable)
                         Container(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                           decoration: const BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (!isKeyboardOpen) ...[
-                                _buildNumpadRow(['1', '2', '3']),
-                                _buildNumpadRow(['4', '5', '6']),
-                                _buildNumpadRow(['7', '8', '9']),
-                                _buildNumpadRow(['000', '0', 'back']),
-                                const SizedBox(height: 12),
-                              ],
-                              Obx(() {
-                                final isPayOff = controller.isPayOff.value;
-                                final isSubmitting = controller.isSubmitting.value;
+                          child: Obx(() {
+                            final isPayOff = controller.isPayOff.value;
+                            final isEditable = controller.isAmountEditable;
+                            final isSubmitting = controller.isSubmitting.value;
 
-                                return ElevatedButton(
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (isEditable && !isKeyboardOpen) ...[
+                                  _buildNumpadRow(['1', '2', '3']),
+                                  _buildNumpadRow(['4', '5', '6']),
+                                  _buildNumpadRow(['7', '8', '9']),
+                                  _buildNumpadRow(['000', '0', 'back']),
+                                  const SizedBox(height: 12),
+                                ],
+                                ElevatedButton(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor:
                                         isPayOff ? AppColors.primary : AppColors.income,
@@ -445,10 +537,10 @@ class PayCreditView extends GetView<PayCreditController> {
                                       : Text(
                                           isPayOff ? 'Pay Off Full' : 'Pay Installment',
                                         ),
-                                );
-                              }),
-                            ],
-                          ),
+                                ),
+                              ],
+                            );
+                          }),
                         ),
                       ],
                     ),

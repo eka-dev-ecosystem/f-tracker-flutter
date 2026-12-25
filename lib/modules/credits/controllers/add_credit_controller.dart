@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/services/snackbar_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -26,6 +25,12 @@ class AddCreditController extends GetxController {
   final showExtraFields = false.obs;
   final isLoadingCategories = false.obs;
   final isSubmitting = false.obs;
+
+  // Inline field-level validation errors
+  final titleError = RxnString();
+  final amountError = RxnString();
+  final tenorError = RxnString();
+  final paidMonthsError = RxnString();
 
   final TextEditingController titleController = TextEditingController();
   final TextEditingController providerController = TextEditingController();
@@ -60,6 +65,10 @@ class AddCreditController extends GetxController {
     } else {
       selectedDate.value = DateTime(today.year, today.month, today.day);
     }
+
+    titleController.addListener(() {
+      if (titleError.value != null) titleError.value = null;
+    });
 
     _loadExpenseCategories();
   }
@@ -102,6 +111,7 @@ class AddCreditController extends GetxController {
 
   void onNumpadPress(String key) {
     AppHaptics.light();
+    amountError.value = null;
     if (key == 'back') {
       if (rawAmount.value.length > 1) {
         rawAmount.value = rawAmount.value.substring(0, rawAmount.value.length - 1);
@@ -123,6 +133,8 @@ class AddCreditController extends GetxController {
 
   void setTenor(int months) {
     AppHaptics.selection();
+    tenorError.value = null;
+    paidMonthsError.value = null;
     final minMonths = isEdit ? (editingCredit!.paidInstallments.clamp(1, 360)) : 1;
     final clamped = months.clamp(minMonths, 360);
     totalInstallments.value = clamped;
@@ -133,6 +145,7 @@ class AddCreditController extends GetxController {
 
   void incrementPaidMonths() {
     if (isEdit) return;
+    paidMonthsError.value = null;
     if (paidInstallments.value < totalInstallments.value - 1) {
       AppHaptics.selection();
       paidInstallments.value++;
@@ -141,6 +154,7 @@ class AddCreditController extends GetxController {
 
   void decrementPaidMonths() {
     if (isEdit) return;
+    paidMonthsError.value = null;
     if (paidInstallments.value > 0) {
       AppHaptics.selection();
       paidInstallments.value--;
@@ -203,26 +217,38 @@ class AddCreditController extends GetxController {
     final months = totalInstallments.value;
     final paid = paidInstallments.value;
 
+    bool hasError = false;
     if (title.isEmpty) {
-      SnackbarService.error('Please enter a credit title');
-      return;
+      titleError.value = 'Please enter a credit title';
+      hasError = true;
+    } else {
+      titleError.value = null;
     }
     if (monthly < 1) {
-      SnackbarService.error('Please enter a monthly payment amount');
-      return;
+      amountError.value = 'Monthly payment must be greater than 0';
+      hasError = true;
+    } else {
+      amountError.value = null;
     }
     if (months < 1 || months > 360) {
-      SnackbarService.error('Duration must be between 1 and 360 months');
-      return;
-    }
-    if (isEdit && months < editingCredit!.paidInstallments) {
-      SnackbarService.error(
-        'Duration must be at least ${editingCredit!.paidInstallments} months',
-      );
-      return;
+      tenorError.value = 'Duration must be between 1 and 360 months';
+      hasError = true;
+    } else if (isEdit && months < editingCredit!.paidInstallments) {
+      tenorError.value =
+          'Duration must be at least ${editingCredit!.paidInstallments} months';
+      hasError = true;
+    } else {
+      tenorError.value = null;
     }
     if (!isEdit && paid >= months) {
-      SnackbarService.error('Already paid months must be less than total duration');
+      paidMonthsError.value = 'Already paid must be less than total duration';
+      hasError = true;
+    } else {
+      paidMonthsError.value = null;
+    }
+
+    if (hasError) {
+      AppHaptics.medium();
       return;
     }
 

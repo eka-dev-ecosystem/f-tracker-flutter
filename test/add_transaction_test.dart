@@ -68,5 +68,14 @@ void main() {
       expect(controller.isIncome, isTrue);
       expect(controller.selectedCategoryId.value, isNull);
     });
+
+    test('Submitting with zero amount sets inline amountError and clears on input', () async {
+      expect(controller.amountError.value, isNull);
+      await controller.submit();
+      expect(controller.amountError.value, 'Amount must be greater than 0');
+
+      controller.onNumpadPress('5');
+      expect(controller.amountError.value, isNull);
+    });
   });
 }

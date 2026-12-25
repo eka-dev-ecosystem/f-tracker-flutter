@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/services/snackbar_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/utils/app_haptics.dart';
 import '../../../core/utils/currency_formatter.dart';
@@ -45,6 +44,7 @@ class AddTransactionController extends GetxController {
 
   final selectedType = 'Expense'.obs;
   final rawAmount = '0'.obs;
+  final amountError = RxnString();
   final selectedCategoryId = RxnString();
   final selectedLinkedIncomeId = RxnString();
   final selectedLinkedIncomeTitle = RxnString();
@@ -149,6 +149,7 @@ class AddTransactionController extends GetxController {
     AppHaptics.selection();
     selectedType.value = type;
     selectedCategoryId.value = null;
+    amountError.value = null;
     if (type == 'Income') {
       selectedLinkedIncomeId.value = null;
       selectedLinkedIncomeTitle.value = null;
@@ -168,6 +169,7 @@ class AddTransactionController extends GetxController {
 
   void onNumpadPress(String val) {
     AppHaptics.light();
+    amountError.value = null;
     if (val == 'back') {
       if (rawAmount.value.length > 1) {
         rawAmount.value = rawAmount.value.substring(0, rawAmount.value.length - 1);
@@ -218,6 +220,7 @@ class AddTransactionController extends GetxController {
 
   void resetForm() {
     rawAmount.value = '0';
+    amountError.value = null;
     descController.clear();
     selectedCategoryId.value = null;
     selectedLinkedIncomeId.value = null;
@@ -231,9 +234,11 @@ class AddTransactionController extends GetxController {
 
   Future<void> submit() async {
     if (amountValue <= 0) {
-      SnackbarService.warning('Amount must be greater than 0');
+      AppHaptics.medium();
+      amountError.value = 'Amount must be greater than 0';
       return;
     }
+    amountError.value = null;
 
     isSubmitting.value = true;
     try {

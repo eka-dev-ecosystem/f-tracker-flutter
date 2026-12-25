@@ -34,133 +34,207 @@ class AddCreditView extends GetView<AddCreditController> {
                       children: [
                         // Tenor Segmented Pill Bar
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceVariant,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            padding: const EdgeInsets.all(4),
-                            child: Obx(() {
-                              final months = controller.totalInstallments.value;
-                              final isPreset = AddCreditController.tenorPresets.contains(months);
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                          child: Obx(() {
+                            final months = controller.totalInstallments.value;
+                            final isPreset = AddCreditController.tenorPresets.contains(months);
+                            final tenorErr = controller.tenorError.value;
 
-                              return Row(
-                                children: [
-                                  ...AddCreditController.tenorPresets.map((m) {
-                                    final isSelected = months == m;
-                                    return Expanded(
-                                      child: GestureDetector(
-                                        onTap: () => controller.setTenor(m),
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 200),
-                                          padding: const EdgeInsets.symmetric(vertical: 9),
-                                          decoration: BoxDecoration(
-                                            color: isSelected
-                                                ? AppColors.expense
-                                                : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(12),
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceVariant,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: tenorErr != null
+                                        ? Border.all(color: AppColors.error, width: 1.4)
+                                        : null,
+                                  ),
+                                  padding: const EdgeInsets.all(4),
+                                  child: Row(
+                                    children: [
+                                      ...AddCreditController.tenorPresets.map((m) {
+                                        final isSelected = months == m;
+                                        return Expanded(
+                                          child: GestureDetector(
+                                            onTap: () => controller.setTenor(m),
+                                            child: AnimatedContainer(
+                                              duration: const Duration(milliseconds: 200),
+                                              padding: const EdgeInsets.symmetric(vertical: 9),
+                                              decoration: BoxDecoration(
+                                                color: isSelected
+                                                    ? AppColors.expense
+                                                    : Colors.transparent,
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  '${m}m',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12,
+                                                    fontWeight: isSelected
+                                                        ? FontWeight.bold
+                                                        : FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                          child: Center(
-                                            child: Text(
-                                              '${m}m',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
-                                                fontWeight: isSelected
-                                                    ? FontWeight.bold
-                                                    : FontWeight.w500,
+                                        );
+                                      }),
+                                      Expanded(
+                                        child: GestureDetector(
+                                          onTap: () => _showCustomTenorDialog(context, months),
+                                          child: AnimatedContainer(
+                                            duration: const Duration(milliseconds: 200),
+                                            padding: const EdgeInsets.symmetric(vertical: 9),
+                                            decoration: BoxDecoration(
+                                              color: !isPreset
+                                                  ? AppColors.expense
+                                                  : Colors.transparent,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                isPreset ? 'Custom' : '${months}m',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 11,
+                                                  fontWeight: !isPreset
+                                                      ? FontWeight.bold
+                                                      : FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    );
-                                  }),
-                                  Expanded(
-                                    child: GestureDetector(
-                                      onTap: () => _showCustomTenorDialog(context, months),
-                                      child: AnimatedContainer(
-                                        duration: const Duration(milliseconds: 200),
-                                        padding: const EdgeInsets.symmetric(vertical: 9),
-                                        decoration: BoxDecoration(
-                                          color: !isPreset
-                                              ? AppColors.expense
-                                              : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            isPreset ? 'Custom' : '${months}m',
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: !isPreset
-                                                  ? FontWeight.bold
-                                                  : FontWeight.w500,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
+                                    ],
+                                  ),
+                                ),
+                                if (tenorErr != null) ...[
+                                  const SizedBox(height: 4),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Text(
+                                      tenorErr,
+                                      style: const TextStyle(
+                                        color: AppColors.error,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ],
-                              );
-                            }),
-                          ),
+                              ],
+                            );
+                          }),
                         ),
 
                         // Large Animated Monthly Payment Display
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                           child: Obx(() {
                             final months = controller.totalInstallments.value;
+                            final amountErr = controller.amountError.value;
+                            final hasError = amountErr != null;
+
                             return Column(
                               children: [
-                                Text(
-                                  CurrencyFormatter.format(
-                                    controller.amountValue,
-                                    prefix: '-',
-                                  ),
-                                  style: const TextStyle(
-                                    color: AppColors.expense,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'Monthly Payment',
-                                  style: TextStyle(
-                                    color: AppColors.textMuted,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 5,
+                                    horizontal: 16,
+                                    vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.secondary.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(12),
+                                    color: hasError
+                                        ? AppColors.error.withValues(alpha: 0.08)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: AppColors.secondary.withValues(alpha: 0.35),
+                                      color: hasError
+                                          ? AppColors.error
+                                          : Colors.transparent,
+                                      width: 1.5,
                                     ),
                                   ),
-                                  child: Text(
-                                    '$months mo · Total ${CurrencyFormatter.format(controller.totalCommitment)}',
-                                    style: const TextStyle(
-                                      color: AppColors.secondary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        CurrencyFormatter.format(
+                                          controller.amountValue,
+                                          prefix: '-',
+                                        ),
+                                        style: TextStyle(
+                                          color: hasError
+                                              ? AppColors.error
+                                              : AppColors.expense,
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      const Text(
+                                        'Monthly Payment',
+                                        style: TextStyle(
+                                          color: AppColors.textMuted,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.secondary.withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.secondary.withValues(alpha: 0.35),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '$months mo · Total ${CurrencyFormatter.format(controller.totalCommitment)}',
+                                          style: const TextStyle(
+                                            color: AppColors.secondary,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                                if (hasError) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 14,
+                                        color: AppColors.error,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        amountErr,
+                                        style: const TextStyle(
+                                          color: AppColors.error,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             );
                           }),
@@ -302,133 +376,158 @@ class AddCreditView extends GetView<AddCreditController> {
                             final months = controller.totalInstallments.value;
                             final paid = controller.paidInstallments.value;
                             final showPaidStepper = !controller.isEdit && months > 1;
+                            final paidErr = controller.paidMonthsError.value;
 
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.warning.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Icon(
-                                      Icons.notifications_active_rounded,
-                                      size: 16,
-                                      color: AppColors.warning,
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: paidErr != null
+                                          ? AppColors.error
+                                          : AppColors.border,
+                                      width: paidErr != null ? 1.4 : 1,
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
+                                  child: Row(
                                     children: [
-                                      const Text(
-                                        'Remind',
-                                        style: TextStyle(
-                                          color: AppColors.textMuted,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w500,
+                                      Container(
+                                        padding: const EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.warning.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Icon(
+                                          Icons.notifications_active_rounded,
+                                          size: 16,
+                                          color: AppColors.warning,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Row(
+                                      const SizedBox(width: 10),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisSize: MainAxisSize.min,
-                                        children: AddCreditController.reminderPresets.map((d) {
-                                          final isSelected = reminderDays == d;
-                                          return Padding(
-                                            padding: const EdgeInsets.only(right: 6),
-                                            child: GestureDetector(
-                                              onTap: () => controller.setReminderDays(d),
-                                              child: AnimatedContainer(
-                                                duration: const Duration(milliseconds: 180),
-                                                padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10,
-                                                  vertical: 5,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: isSelected
-                                                      ? AppColors.warning
-                                                      : AppColors.surfaceVariant,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  border: Border.all(
-                                                    color: isSelected
-                                                        ? AppColors.warning
-                                                        : AppColors.border,
-                                                  ),
-                                                ),
-                                                child: Text(
-                                                  '${d}d',
-                                                  style: TextStyle(
-                                                    color: isSelected
-                                                        ? Colors.black
-                                                        : AppColors.textSecondary,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
+                                        children: [
+                                          const Text(
+                                            'Remind',
+                                            style: TextStyle(
+                                              color: AppColors.textMuted,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w500,
                                             ),
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ],
-                                  ),
-                                  if (showPaidStepper) ...[
-                                    const Spacer(),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Text(
-                                          'Already Paid',
-                                          style: TextStyle(
-                                            color: AppColors.textMuted,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w500,
                                           ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Row(
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: AddCreditController.reminderPresets.map((d) {
+                                              final isSelected = reminderDays == d;
+                                              return Padding(
+                                                padding: const EdgeInsets.only(right: 6),
+                                                child: GestureDetector(
+                                                  onTap: () => controller.setReminderDays(d),
+                                                  child: AnimatedContainer(
+                                                    duration: const Duration(milliseconds: 180),
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 5,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: isSelected
+                                                          ? AppColors.warning
+                                                          : AppColors.surfaceVariant,
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      border: Border.all(
+                                                        color: isSelected
+                                                            ? AppColors.warning
+                                                            : AppColors.border,
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      '${d}d',
+                                                      style: TextStyle(
+                                                        color: isSelected
+                                                            ? Colors.black
+                                                            : AppColors.textSecondary,
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ),
+                                      if (showPaidStepper) ...[
+                                        const Spacer(),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            _buildStepperButton(
-                                              icon: Icons.remove_rounded,
-                                              enabled: paid > 0,
-                                              onTap: controller.decrementPaidMonths,
-                                            ),
-                                            Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                                              child: Text(
-                                                '$paid',
-                                                style: const TextStyle(
-                                                  color: AppColors.textPrimary,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                            const Text(
+                                              'Already Paid',
+                                              style: TextStyle(
+                                                color: AppColors.textMuted,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
-                                            _buildStepperButton(
-                                              icon: Icons.add_rounded,
-                                              enabled: paid < months - 1,
-                                              onTap: controller.incrementPaidMonths,
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                _buildStepperButton(
+                                                  icon: Icons.remove_rounded,
+                                                  enabled: paid > 0,
+                                                  onTap: controller.decrementPaidMonths,
+                                                ),
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                                  child: Text(
+                                                    '$paid',
+                                                    style: const TextStyle(
+                                                      color: AppColors.textPrimary,
+                                                      fontSize: 13,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                                _buildStepperButton(
+                                                  icon: Icons.add_rounded,
+                                                  enabled: paid < months - 1,
+                                                  onTap: controller.incrementPaidMonths,
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
                                       ],
+                                    ],
+                                  ),
+                                ),
+                                if (paidErr != null) ...[
+                                  const SizedBox(height: 4),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 4),
+                                    child: Text(
+                                      paidErr,
+                                      style: const TextStyle(
+                                        color: AppColors.error,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ],
+                                  ),
                                 ],
-                              ),
+                              ],
                             );
                           }),
                         ),
@@ -436,21 +535,27 @@ class AddCreditView extends GetView<AddCreditController> {
                         // Title Field
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                          child: TextField(
-                            controller: controller.titleController,
-                            textInputAction: TextInputAction.done,
-                            onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                            ),
-                            decoration: const InputDecoration(
-                              hintText: 'Credit title (e.g. SPayLater, Phone)...',
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                          child: Obx(
+                            () => TextField(
+                              controller: controller.titleController,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 14,
                               ),
-                              prefixIcon: Icon(Icons.credit_card_rounded, size: 20),
+                              decoration: InputDecoration(
+                                hintText: 'Credit title (e.g. SPayLater, Phone)...',
+                                errorText: controller.titleError.value,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.credit_card_rounded,
+                                  size: 20,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -632,8 +737,13 @@ class AddCreditView extends GetView<AddCreditController> {
 
   Future<void> _showCustomTenorDialog(BuildContext context, int currentMonths) async {
     final textCtrl = TextEditingController(text: currentMonths.toString());
+    final dialogError = RxnString();
     final minMonths =
         controller.isEdit ? controller.editingCredit!.paidInstallments.clamp(1, 360) : 1;
+
+    textCtrl.addListener(() {
+      if (dialogError.value != null) dialogError.value = null;
+    });
 
     await Get.dialog(
       AlertDialog(
@@ -642,15 +752,18 @@ class AddCreditView extends GetView<AddCreditController> {
           'Custom Duration (Months)',
           style: TextStyle(color: AppColors.textPrimary, fontSize: 16),
         ),
-        content: TextField(
-          controller: textCtrl,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: const TextStyle(color: AppColors.textPrimary),
-          decoration: InputDecoration(
-            hintText: '$minMonths–360',
-            labelText: 'Months',
+        content: Obx(
+          () => TextField(
+            controller: textCtrl,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: const TextStyle(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              hintText: '$minMonths–360',
+              labelText: 'Months',
+              errorText: dialogError.value,
+            ),
           ),
         ),
         actions: [
@@ -661,8 +774,12 @@ class AddCreditView extends GetView<AddCreditController> {
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.expense),
             onPressed: () {
-              final parsed = int.tryParse(textCtrl.text.trim()) ?? currentMonths;
-              controller.setTenor(parsed.clamp(minMonths, 360));
+              final parsed = int.tryParse(textCtrl.text.trim());
+              if (parsed == null || parsed < minMonths || parsed > 360) {
+                dialogError.value = 'Enter a whole number between $minMonths and 360';
+                return;
+              }
+              controller.setTenor(parsed);
               Get.back();
             },
             child: const Text('Apply'),
